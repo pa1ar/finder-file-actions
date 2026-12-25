@@ -29,6 +29,18 @@ export async function performBloomFileOperation(
   for (const sourcePath of sourcePaths) {
     const destPath = path.join(destinationPath, path.basename(sourcePath));
 
+    // Replacing an item with itself truncates large files and deletes them.
+    if (path.resolve(destPath) === path.resolve(sourcePath)) {
+      result.failed.push({ path: sourcePath, error: "The source and destination are the same" });
+      continue;
+    }
+
+    // Replacing removes the destination first, which would take the source with it.
+    if (sourcePath.startsWith(destPath + path.sep)) {
+      result.failed.push({ path: sourcePath, error: "Cannot replace a folder that contains the selected item" });
+      continue;
+    }
+
     // Never move a folder inside itself.
     if (destPath.startsWith(sourcePath + path.sep)) {
       result.failed.push({ path: sourcePath, error: "Cannot move a folder inside itself" });

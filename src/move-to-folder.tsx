@@ -389,6 +389,8 @@ export default function Command(props: LaunchProps) {
             message: opResult.failed[0].error,
             style: Toast.Style.Failure,
           });
+          // Keep the error on screen instead of replacing it with a success toast
+          if (successCount === 0) return;
         }
       } else {
         await performFinderFileOperation(operation, filesToTransfer, destinationPath, replacing);
@@ -421,11 +423,12 @@ export default function Command(props: LaunchProps) {
 
       showToast({
         title: `${pastTense} ${successCount} file${successCount !== 1 ? "s" : ""}`,
-        message: replacing
-          ? "Replaced existing items"
-          : getFileManager() === "finder"
-            ? "Undo is available in Finder"
-            : undefined,
+        message:
+          getFileManager() === "bloom"
+            ? undefined
+            : replacing
+              ? "Finder Undo won't restore replaced items"
+              : "Undo is available in Finder",
         style: Toast.Style.Success,
       });
 
